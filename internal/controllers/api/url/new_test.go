@@ -18,6 +18,7 @@ import (
 )
 
 func TestNew(t *testing.T) {
+	controller := newTestController(t)
 	assert := assert.New(t)
 	require := require.New(t)
 
