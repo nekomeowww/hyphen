@@ -12,6 +12,7 @@ import (
 )
 
 func TestRevoke(t *testing.T) {
+	controller := newTestController(t)
 	assert := assert.New(t)
 	require := require.New(t)
 

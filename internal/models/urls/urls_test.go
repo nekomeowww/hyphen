@@ -2,11 +2,10 @@ package urls
 
 import (
 	"fmt"
-	"os"
 	"testing"
 
-	"github.com/nekomeowww/hyphen/internal/dao"
 	"github.com/nekomeowww/hyphen/internal/lib"
+	"github.com/nekomeowww/hyphen/internal/testutil"
 	"github.com/nekomeowww/hyphen/pkg/utils"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
@@ -17,33 +16,26 @@ type lifecycle struct{}
 
 func (l *lifecycle) Append(hook fx.Hook) {}
 
-var urls *URLModel
+func newTestURLModel(t *testing.T) *URLModel {
+	t.Helper()
 
-func TestMain(m *testing.M) {
-	bbolt, cleanupBBolt := dao.NewTestBBolt()
-	defer func() {
-		cleanupBBolt()
-	}()
+	bbolt := testutil.NewBBolt(t)
 
 	logger, err := lib.NewLogger()(lib.NewLoggerParam{
 		Lifecycle: &lifecycle{},
 	})
 	if err != nil {
-		panic(err)
+		t.Fatalf("create test logger: %v", err)
 	}
 
-	urls = NewURLModel()(NewURLModelParam{
+	return NewURLModel()(NewURLModelParam{
 		Logger: logger,
 		BBolt:  bbolt,
 	})
-
-	code := m.Run()
-	if code != 0 {
-		os.Exit(code)
-	}
 }
 
 func TestURLs(t *testing.T) {
+	urls := newTestURLModel(t)
 	assert := assert.New(t)
 	require := require.New(t)
 
@@ -76,6 +68,7 @@ func TestURLs(t *testing.T) {
 }
 
 func TestRevokeShortURL(t *testing.T) {
+	urls := newTestURLModel(t)
 	assert := assert.New(t)
 	require := require.New(t)
 

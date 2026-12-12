@@ -13,6 +13,7 @@ import (
 )
 
 func TestQueryURL(t *testing.T) {
+	controller := newTestController(t)
 	assert := assert.New(t)
 	require := require.New(t)
 
@@ -34,6 +35,7 @@ func TestQueryURL(t *testing.T) {
 }
 
 func TestQueryShortURL(t *testing.T) {
+	controller := newTestController(t)
 	assert := assert.New(t)
 	require := require.New(t)
 

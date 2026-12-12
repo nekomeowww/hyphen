@@ -1,12 +1,11 @@
 package url
 
 import (
-	"os"
 	"testing"
 
-	"github.com/nekomeowww/hyphen/internal/dao"
 	"github.com/nekomeowww/hyphen/internal/lib"
 	"github.com/nekomeowww/hyphen/internal/models/urls"
+	"github.com/nekomeowww/hyphen/internal/testutil"
 	"go.uber.org/fx"
 )
 
@@ -14,31 +13,23 @@ type lifecycle struct{}
 
 func (l *lifecycle) Append(hook fx.Hook) {}
 
-var controller *Controller
+func newTestController(t *testing.T) *Controller {
+	t.Helper()
 
-func TestMain(m *testing.M) {
-	bbolt, cleanupBBolt := dao.NewTestBBolt()
-	defer func() {
-		cleanupBBolt()
-	}()
+	bbolt := testutil.NewBBolt(t)
 
 	logger, err := lib.NewLogger()(lib.NewLoggerParam{
 		Lifecycle: &lifecycle{},
 	})
 	if err != nil {
-		panic(err)
+		t.Fatalf("create test logger: %v", err)
 	}
 
-	controller = &Controller{
+	return &Controller{
 		BBolt: bbolt,
 		URLs: urls.NewURLModel()(urls.NewURLModelParam{
 			Logger: logger,
 			BBolt:  bbolt,
 		}),
-	}
-
-	code := m.Run()
-	if code != 0 {
-		os.Exit(code)
 	}
 }
